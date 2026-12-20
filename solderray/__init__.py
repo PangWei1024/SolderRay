@@ -1,0 +1,1 @@
+"""SolderRay desktop assembly assistant."""
