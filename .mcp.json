@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "solderray": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "solderray.mcp_server"],
+      "env": { "QT_QPA_PLATFORM": "offscreen" }
+    }
+  }
+}

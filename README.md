@@ -8,7 +8,7 @@ SolderRay 面向手工 PCB 装配。希望操作者选定物料后，能直接�
 
 桌面原型可以搜索元件、切换板面、查看坐标和旋转角度。启动时加载 7 个模拟元件。橙色表示选中项，绿色表示同一板面上显示值与封装相同的候选。候选仅供查找，仍需核对物料编码。
 
-客户端通过本机嘉立创 EDA 命令行接口只读查询当前 PCB。已检查会话枚举和空画布错误处理，真实工程的字段与方向仍待联调。编辑器实时读取与模拟数据只绘制封装原点。底面沿用设计视角。USB 相机页面可独立使用，尚未接入振镜或激光器。
+客户端通过本机嘉立创 EDA 命令行接口只读查询当前 PCB。在 170 个元件的真实工程上，实时读取与已保存文件的位号、参数、封装、坐标和角度一致，底面器件方向仍待真实双面板核对。编辑器实时读取与模拟数据只绘制封装原点。底面沿用设计视角。USB 相机页面可独立使用，尚未接入振镜或激光器。
 
 ## 在 Windows 上运行
 
@@ -27,13 +27,13 @@ python -m venv .venv
 
 ## 复现测试案例
 
-以下案例无需相机、振镜或控制板，按顺序在项目根目录执行。完整单元测试共 37 项。
+以下案例无需相机、振镜或控制板，按顺序在项目根目录执行。完整单元测试共 45 项。
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-预期末尾输出 `Ran 37 tests` 和 `OK`。
+预期末尾输出 `Ran 45 tests` 和 `OK`。其中一项会故意传入错误文件，终端中出现 `Tool 'board_summary' failed` 属正常。
 
 ### 案例 1　解析嘉立创官方工程样例
 
@@ -76,6 +76,18 @@ Invoke-WebRequest "$base/pcb/PCB1.epcb2" -OutFile local\official-example\pcb\PCB
 ```
 
 预期 9 项通过。覆盖棋盘格标定、四角配准、设计坐标到像素的投影，以及虚拟振镜在 36 个独立检查点上的误差。仿真结果不代表硬件精度。
+
+### 案例 5　AI Agent 通过 MCP 查询工程
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v tests.test_mcp
+```
+
+预期 7 项通过，其中一项经 stdio 协议启动服务并完成调用。在 Claude Code 等 Agent 中的接入方式、统一提示词与预期回答见 [MCP 说明](docs/mcp.md)。
+
+## AI Agent 接入（MCP）
+
+`python -m solderray.mcp_server` 以 stdio 方式提供 7 个只读工具：读取已保存工程或运行中的嘉立创 EDA 画布，搜索与定位位号，生成按物料的装配顺序，读取桌面端保存的装配进度。项目根目录的 `.mcp.json` 供 Claude Code 自动发现。工具不修改工程或进度，也不驱动振镜。详见 [docs/mcp.md](docs/mcp.md)。
 
 ## USB 相机与离线预览
 
@@ -149,7 +161,7 @@ $env:SOLDERRAY_EDA = 'D:\Program Files\lceda-pro\lceda-pro.exe'
 
 ## 研发资料
 
-[技术方案](docs/design.md) · [需求与流程](docs/requirements.md) · [目标验收表](docs/acceptance.md) · [无界面摘要](solderray/info.py) · [本地工程解析](solderray/eda/project.py) · [EDA 只读接口](solderray/eda/jlc.py) · [桌面界面](solderray/desktop.py) · [元件模型](solderray/model.py)
+[技术方案](docs/design.md) · [需求与流程](docs/requirements.md) · [目标验收表](docs/acceptance.md) · [无界面摘要](solderray/info.py) · [MCP 服务](solderray/mcp_server.py) · [本地工程解析](solderray/eda/project.py) · [EDA 只读接口](solderray/eda/jlc.py) · [桌面界面](solderray/desktop.py) · [元件模型](solderray/model.py)
 
 本地工程、照片和标定数据放在 `local/`，生成文件放在 `build/`。这两个目录均由 Git 忽略。
 

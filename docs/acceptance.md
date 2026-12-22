@@ -16,15 +16,15 @@
 | 2 | 无界面命令行输出工程摘要，可供脚本或 CI 调用 | `python -m solderray.info`，支持 `--json`；`tests.test_info` | ✅ | 只取一块 PCB，多板时用 `--board` 指定 |
 | 3 | 输入异常时给出明确原因，不混入旧数据 | README 案例 2；`tests.test_project` | ✅ | 重复位号、未知层、无效坐标、损坏记录整次拒绝 |
 | 4 | 绘制板框、焊盘、丝印和元件轮廓，点击联动元件列表 | 桌面端打开官方样例；`tests.test_artwork` | ✅ | 丝印文字用系统字体近似，复杂封装和底面方向仍需核对 |
-| 5 | 通过嘉立创 EDA CLI 读取运行中的编辑器当前 PCB | 桌面端「读取嘉立创 EDA」；`tests.test_desktop` | 🟡 | 会话枚举与空画布错误已检查，真实工程字段与方向待联调 |
+| 5 | 通过嘉立创 EDA CLI 读取运行中的编辑器当前 PCB | 桌面端「读取嘉立创 EDA」；MCP `source="eda"`；`tests.test_desktop`、`tests.test_mcp` | ✅ | 2026-12-22 在 170 个元件的真实单面工程上，实时读取与已保存文件的位号、参数、封装、坐标、角度全部一致。底面方向待真实双面板核对 |
 | 6 | 装配队列：按物料分组、完成、暂缓、撤销、保存与载入进度 | README 案例 3；`tests.test_assembly` | ✅ | 无法区分同版不同实板，撤销记录仅当前会话有效 |
 | 7 | USB 相机采集、定格、拍照与本地视频回放 | `tests.test_camera`；实机 1080p 下 10 秒采集 300 帧 | ✅ | 长期稳定性、热插拔与画面延迟待验证 |
 | 8 | 相机标定（AprilGrid / 棋盘格）与 PCB 四角配准 | README 案例 4；`tests.test_vision`、`tests.test_workbench` | 🟡 | 模拟数据通过。真实照片无自动精度保证，尚无实时跟踪 |
 | 9 | 相机到振镜坐标映射及误差评估 | README 案例 4；`tests.test_galvo` | 🟡 | 纯数学仿真，7 × 7 拟合，36 个独立检查点。不代表硬件精度 |
-| 10 | 提供 MCP 或 Agent Skill 接口，让 AI Agent 查询工程、生成装配顺序并定位位号 | 计划在 Claude Code 等宿主中实测调用 | ⬜ | 尚未开始 |
+| 10 | 提供 MCP 接口，让 AI Agent 查询工程、生成装配顺序并定位位号 | README 案例 5；[MCP 说明](mcp.md) 的统一提示词与预期回答 | 🟡 | 7 个只读工具已实现，经 stdio 协议测试通过。各模型厂商实测记录待登记 |
 | 11 | 振镜实物指示单个元件位置 | 计划用演示视频展示实板指示 | ⬜ | DAC、固件协议、驱动器接线与激光防护均未完成 |
 | 12 | 演示视频：场景、真实输入、异常处理、完成情况 | 视频链接附于 README | ⬜ | 尚未录制 |
 
 ## 复现说明
 
-安装步骤和全部案例命令见 [README](../README.md#复现测试案例)。案例 1–4 不依赖相机、振镜或控制板。完整测试为 `python -m unittest discover -s tests`，当前 37 项全部通过。
+安装步骤和全部案例命令见 [README](../README.md#复现测试案例)。案例 1–4 不依赖相机、振镜或控制板。完整测试为 `python -m unittest discover -s tests`，当前 45 项全部通过。
