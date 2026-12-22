@@ -1,1 +1,4 @@
 PySide6-Essentials>=6.8,<7
+opencv-python-headless>=4.10,<5
+numpy>=2,<3
+cv2-enumerate-cameras>=1.1,<2
