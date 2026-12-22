@@ -53,6 +53,14 @@ class ProjectTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_board(self.board)
 
+    def test_final_record_without_pipe(self):
+        text = self.board.read_text(encoding="utf8").rstrip("\n")
+        self.board.write_text(text.removesuffix("|"), encoding="utf8")
+        self.assertEqual(read_board(self.board)[0].ref, "C1")
+        self.board.write_text(text[:-20], encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "第 9 行"):
+            read_board(self.board)
+
     def test_multi_board(self):
         other = self.board.with_name("second.epcb2")
         other.touch()

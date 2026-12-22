@@ -1,6 +1,7 @@
 """Read saved JLCEDA Pro folder projects without starting the editor."""
 from collections import defaultdict
 import json
+import os
 from pathlib import Path
 
 from .jlc import placements
@@ -34,10 +35,12 @@ def _records(path):
             if not line:
                 continue
             try:
-                if not line.endswith("|"):
+                if "||" not in line:
                     raise ValueError("记录不完整")
                 header, body = line.split("||", 1)
-                payload = body[:-1] if len(body) > 1 else '""'
+                # The editor omits the closing "|" on the final record; a cut-off body still
+                # fails json.loads below, so half-written files are rejected.
+                payload = body.removesuffix("|") or '""'
                 meta = json.loads(header)
                 kind = meta["type"]
                 if kind in ("DOCHEAD", "DOCTYPE"):
@@ -111,7 +114,16 @@ def read_board(path: Path):
     return _parse(path)[0]
 
 
+def ensure_qt():
+    """Outline text needs Qt fonts. Headless callers get an offscreen application."""
+    from PySide6.QtWidgets import QApplication
+    if QApplication.instance() is None:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        ensure_qt.app = QApplication([])
+
+
 def read_layout(path: Path):
+    ensure_qt()
     from ..artwork import build_artwork
     parts, graphics, footprints = _parse(path)
     return parts, build_artwork(graphics, zip(parts, footprints))

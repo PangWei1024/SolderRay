@@ -2,7 +2,6 @@
 import argparse
 from collections import Counter
 import json
-import os
 from pathlib import Path
 import sys
 
@@ -10,10 +9,6 @@ from .eda.project import board_files, read_layout
 
 
 def summarize(path: Path, board: str | None = None):
-    from PySide6.QtGui import QGuiApplication
-    if QGuiApplication.instance() is None:  # outline text needs fonts, no window is shown
-        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        summarize.app = QGuiApplication([])
     boards = board_files(path)
     if board:
         boards = [p for p in boards if p.stem == board or p.name == board]
