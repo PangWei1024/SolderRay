@@ -71,7 +71,7 @@ JSON 中 `modelUsage` 给出模型版本，`result` 为回答。核对无误后�
 
 | 厂商 | 宿主 | 模型与版本 | 日期 | 结果 | 记录 |
 | --- | --- | --- | --- | --- | --- |
-| Anthropic | Claude Code | 待登记 | — | 待实测 | — |
+| Anthropic | Claude Code | Claude Opus 5.5（`claude-opus-5-5`） | 2026-12-22 | 通过 | [记录](runs/anthropic-claude.md) |
 
 ## 自动测试
 
